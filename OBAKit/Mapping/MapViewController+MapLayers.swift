@@ -284,11 +284,11 @@ extension MapViewController: RegionsServiceDelegate {
 
         configureStopRouteFocusLayer()
 
-        // The forecast is per region, and nothing else refetches it until the app
-        // next comes back to the foreground: without this the weather card kept
-        // naming the region just left. The sheet UI does the same in
-        // `MapPanelRootView`. `obacoService` was rebuilt in `willUpdateToRegion`.
-        Task { [weak viewModel] in await viewModel?.loadWeather() }
+        // Switching via a region pin keeps the map onscreen. When it's offscreen,
+        // viewDidAppear will refresh the forecast on return.
+        if viewIfLoaded?.window != nil {
+            Task { [weak viewModel] in await viewModel?.loadWeather() }
+        }
 
         // A first launch has no region when the map appears; the region picker
         // supplies one here. `apiService` was rebuilt in `willUpdateToRegion`.

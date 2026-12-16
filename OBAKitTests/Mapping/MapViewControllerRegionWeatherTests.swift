@@ -9,6 +9,7 @@
 
 import Foundation
 import Testing
+import UIKit
 @testable import OBAKit
 @testable import OBAKitCore
 
@@ -37,8 +38,10 @@ final class MapViewControllerRegionWeatherTests: OBATestCase {
         let controller = MapViewController(application: application)
         let region = try #require(application.currentRegion)
 
-        // Premise: nothing has fetched weather yet. The view never appeared, so
-        // `MapViewModel.start()` has not run.
+        // Attach the map without presenting it, so viewDidAppear doesn't fetch weather.
+        let window = UIWindow(windowScene: try testWindowScene())
+        window.addSubview(controller.view)
+        defer { withExtendedLifetime(window) {} }
         #expect(controller.viewModel.weatherDisplay == nil)
 
         controller.regionsService(application.regionsService, updatedRegion: region)
